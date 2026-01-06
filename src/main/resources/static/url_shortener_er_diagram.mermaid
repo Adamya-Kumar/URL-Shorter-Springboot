@@ -1,0 +1,81 @@
+erDiagram
+    USERS ||--o{ URLS : creates
+    USERS ||--o{ API_KEYS : owns
+    URLS ||--o{ URL_ANALYTICS : tracks
+    
+    USERS {
+        bigserial id PK
+        varchar email UK "NOT NULL"
+        varchar username UK "NOT NULL"
+        varchar password_hash "NOT NULL"
+        varchar full_name
+        timestamp created_at
+        timestamp updated_at
+        timestamp last_login_at
+        boolean is_active "DEFAULT TRUE"
+        boolean is_verified "DEFAULT FALSE"
+    }
+    
+    URLS {
+        bigserial id PK
+        varchar short_code UK "NOT NULL, 10 chars"
+        text original_url "NOT NULL"
+        varchar custom_alias UK "50 chars"
+        varchar title "255 chars"
+        text description
+        bigint user_id FK "NULL allowed"
+        boolean is_public "DEFAULT TRUE"
+        varchar password_hash "For protected URLs"
+        timestamp created_at
+        timestamp updated_at
+        timestamp expires_at "NULL allowed"
+        boolean is_active "DEFAULT TRUE"
+        bigint click_count "DEFAULT 0"
+        bigint unique_clicks "DEFAULT 0"
+        timestamp last_accessed_at
+        varchar_array tags
+        jsonb metadata
+    }
+    
+    URL_ANALYTICS {
+        bigserial id PK
+        bigint url_id FK "NOT NULL"
+        timestamp accessed_at
+        varchar ip_address "45 chars, IPv6"
+        text user_agent
+        varchar browser "50 chars"
+        varchar browser_version "20 chars"
+        varchar operating_system "50 chars"
+        varchar device_type "mobile/desktop/tablet/bot"
+        varchar country "2 chars ISO"
+        varchar country_name "100 chars"
+        varchar region "100 chars"
+        varchar city "100 chars"
+        decimal latitude "10,8"
+        decimal longitude "11,8"
+        varchar timezone "50 chars"
+        text referer
+        varchar referer_domain "255 chars"
+        varchar utm_source "100 chars"
+        varchar utm_medium "100 chars"
+        varchar utm_campaign "100 chars"
+        varchar utm_term "100 chars"
+        varchar utm_content "100 chars"
+        boolean is_unique_click "DEFAULT FALSE"
+        varchar session_id "64 chars"
+    }
+    
+    API_KEYS {
+        bigserial id PK
+        varchar api_key UK "NOT NULL, 64 chars"
+        varchar key_name "100 chars"
+        bigint user_id FK
+        timestamp created_at
+        timestamp expires_at "NULL allowed"
+        timestamp last_used_at
+        boolean is_active "DEFAULT TRUE"
+        integer rate_limit_per_hour "DEFAULT 1000"
+        integer rate_limit_per_day "DEFAULT 10000"
+        varchar_array scopes "read/write/delete/analytics"
+        bigint total_requests "DEFAULT 0"
+    }
