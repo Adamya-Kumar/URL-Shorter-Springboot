@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">URL Shortener</h1>
+
+    <div class="space-y-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700">Enter Long URL</label>
+            <input type="url" id="originalUrl" placeholder="https://example.com/very-long-link"
+                   class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <button onclick="shortenUrl()"
+                class="w-full bg-blue-600 text-white font-semibold py-2 rounded-md hover:bg-blue-700 transition duration-200">
+            Shorten Now
+        </button>
+
+        <div id="result" class="hidden mt-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
+            <p class="text-sm text-blue-800 font-medium">Your Shortened URL:</p>
+            <div class="flex items-center mt-2">
+                <a id="shortLink" href="#" target="_blank" class="text-blue-600 font-bold break-all hover:underline"></a>
+            </div>
+            <button onclick="copyToClipboard()" class="mt-2 text-xs text-gray-500 hover:text-blue-600">
+                Copy to Clipboard
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function shortenUrl() {
+        const longUrl = document.getElementById('originalUrl').value;
+        const resultDiv = document.getElementById('result');
+        const shortLinkAnchor = document.getElementById('shortLink');
+
+        if (!longUrl) {
+            alert("Please enter a URL");
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/v1/shorten', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ originalUrl: longUrl })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const fullShortUrl = window.location.origin + "/" + data.shortCode;
+
+                shortLinkAnchor.href = fullShortUrl;
+                shortLinkAnchor.innerText = fullShortUrl;
+                resultDiv.classList.remove('hidden');
+            } else {
+                alert("Error shortening URL. Check console.");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    }
+
+    function copyToClipboard() {
+        const link = document.getElementById('shortLink').innerText;
+        navigator.clipboard.writeText(link);
+        alert("Copied!");
+    }
+</script>
+</body>
+</html>
